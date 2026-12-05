@@ -1,12 +1,12 @@
 {
   "name": "gastos-tickets",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "Gastos de trabajo: escanear tickets y generar la hoja mensual",
   "scripts": {
     "prepare-www": "node scripts/prepare-www.mjs",
     "sync": "npm run prepare-www && npx cap sync android",
-    "test": "node scripts/test-parser.mjs"
+    "test": "node scripts/test-parser.mjs && node scripts/test-reports.mjs"
   },
   "dependencies": {
     "@capacitor-mlkit/document-scanner": "^8.2.2",

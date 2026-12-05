@@ -2,7 +2,7 @@
 /* Gastos: escanear tickets de trabajo y generar la hoja mensual para administración.
  * Todo se guarda solo en este móvil (IndexedDB). No hay servidor. */
 
-const APP_VERSION = '0.1.1';
+const APP_VERSION = '0.1.2';
 const REPO = 'Calabia78/gastos-tickets';
 const R = window.Reports, TP = window.TicketParser;
 const CATS = R.CATS, CAT = R.CAT;

@@ -98,10 +98,13 @@
     }
     const tr = ws.getRow(33);
     tr.getCell(1).value = 'TOTAL';
+    // Ojo: ExcelJS descarta un resultado 0 en las fórmulas, así que las sumas se guardan aparte
+    const sums = {};
     ['B', 'C', 'D', 'E', 'F', 'J', 'K', 'L'].forEach(col => {
       let res = 0;
-      for (let d = 2; d <= 32; d++) { const v = ws.getCell(col + d).value; res += typeof v === 'number' ? v : (v && v.result) || 0; }
-      tr.getCell(col).value = { formula: 'SUM(' + col + '2:' + col + '32)', result: r2(res) };
+      for (let d = 2; d <= 32; d++) { const v = ws.getCell(col + d).value; res += typeof v === 'number' ? v : (v && +v.result) || 0; }
+      sums[col] = r2(res);
+      tr.getCell(col).value = { formula: 'SUM(' + col + '2:' + col + '32)', result: sums[col] };
     });
     for (let ci = 1; ci <= 12; ci++) {
       const c = tr.getCell(ci);
@@ -111,8 +114,7 @@
       if ([2, 3, 4, 5, 6, 10, 11, 12].includes(ci)) c.numFmt = EUR_FMT;
     }
     const a34 = ws.getCell('A34');
-    const v = k => tr.getCell(k).value.result;
-    a34.value = { formula: 'B33+C33+F33+J33', result: r2(v('B') + v('C') + v('F') + v('J')) };
+    a34.value = { formula: 'B33+C33+F33+J33', result: r2(sums.B + sums.C + sums.F + sums.J) };
     a34.numFmt = EUR_FMT; a34.font = { bold: true, size: 10 };
     // Datos del técnico, a la derecha (fuera de la zona de la plantilla)
     ws.getColumn(14).width = 11; ws.getColumn(15).width = 28;
@@ -157,7 +159,6 @@
     tr.getCell(7 + o).numFmt = EUR_FMT;
     [6 + o, 7 + o].forEach(ci => { const c = tr.getCell(ci); c.font = { bold: true, size: 11 }; c.border = { top: { style: 'medium', color: { argb: GREEN } } }; });
     ws.views = [{ state: 'frozen', ySplit: 1 }];
-    ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: heads.length } };
     ws.pageSetup = { orientation: 'portrait', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 };
   }
 
