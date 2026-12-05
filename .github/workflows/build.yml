@@ -48,7 +48,7 @@ jobs:
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
         run: |
-          if [ -z "$KEYSTORE_B64" ]; then echo "::error::Falta el secreto ANDROID_KEYSTORE_B64 (clave de firma)"; exit 1; fi
+          if [ -z "$KEYSTORE_B64" ]; then echo "::warning::Falta el secreto ANDROID_KEYSTORE_B64: se compila sin firmar solo para comprobar errores"; echo "UNSIGNED=1" >> "$GITHUB_ENV"; exit 0; fi
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/gastos.keystore"
           echo "KEYSTORE_PATH=$RUNNER_TEMP/gastos.keystore" >> "$GITHUB_ENV"
 
@@ -69,6 +69,13 @@ jobs:
             exit 1
           fi
           tail -n 5 "$RUNNER_TEMP/gradle.log"
+
+      - name: Sin clave de firma
+        if: env.UNSIGNED == '1'
+        run: |
+          ls -la android/app/build/outputs/apk/release/
+          echo "::error::La app compila, pero faltan los secretos ANDROID_KEYSTORE_B64 y ANDROID_KEYSTORE_PASSWORD para firmarla y publicarla"
+          exit 1
 
       - name: Comprobar firma
         run: |
