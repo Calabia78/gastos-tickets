@@ -2,7 +2,7 @@
 /* Gastos: escanear tickets de trabajo y generar la hoja mensual para administración.
  * Todo se guarda solo en este móvil (IndexedDB). No hay servidor. */
 
-const APP_VERSION = '0.1.0';
+const APP_VERSION = '0.1.1';
 const REPO = 'Calabia78/gastos-tickets';
 const R = window.Reports, TP = window.TicketParser;
 const CATS = R.CATS, CAT = R.CAT;
@@ -18,7 +18,6 @@ const HAS_BRIDGE = NATIVE && typeof CAP.nativePromise === 'function';
 const DS = HAS_BRIDGE ? nativePlugin('DocumentScanner') : null;
 const OCR = HAS_BRIDGE ? nativePlugin('TextRecognition') : null;
 const FS = HAS_BRIDGE ? nativePlugin('Filesystem') : null;
-const SH = HAS_BRIDGE ? nativePlugin('Share') : null;
 const GN = HAS_BRIDGE ? nativePlugin('GastosNative') : null;
 
 /* ---------- Utilidades ---------- */
@@ -556,17 +555,14 @@ async function getPhoto(id, p) {
 }
 
 async function shareFiles(files, title) {
-  if (!SH) {
+  if (!GN) {
     // En el navegador: descargar
     files.forEach(f => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([f.buf], { type: f.mime })); a.download = f.name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); });
     return true;
   }
-  try { await FS.rmdir({ path: 'informes', directory: 'CACHE', recursive: true }); } catch (e) { }
-  const uris = [];
-  for (const f of files) { const w = await FS.writeFile({ path: 'informes/' + f.name, data: bufToB64(f.buf), directory: 'CACHE', recursive: true }); uris.push(w.uri); }
+  await GN.shareFiles({ title, files: files.map(f => ({ name: f.name, mime: f.mime, data: bufToB64(f.buf) })) });
   busy(false);
-  try { await SH.share({ title, text: title, files: uris, dialogTitle: 'Enviar informe' }); return true; }
-  catch (e) { if (/cancel/i.test(String((e && e.message) || e))) return false; throw e; }
+  return true;
 }
 
 async function shareMonth(which) {
