@@ -1,0 +1,26 @@
+{
+  "name": "gastos-tickets",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Gastos de trabajo: escanear tickets y generar la hoja mensual",
+  "scripts": {
+    "prepare-www": "node scripts/prepare-www.mjs",
+    "sync": "npm run prepare-www && npx cap sync android",
+    "test": "node scripts/test-parser.mjs"
+  },
+  "dependencies": {
+    "@capacitor-mlkit/document-scanner": "^8.2.2",
+    "@capacitor-mlkit/text-recognition": "^8.2.2",
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/filesystem": "^8.1.6",
+    "@capacitor/share": "^8.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3",
+    "@fontsource-variable/inter": "^5.3.0",
+    "exceljs": "^4.4.0",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "appId": "com.gastostickets.app",
+  "appName": "Gastos",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "disable"
+    }
+  }
+}

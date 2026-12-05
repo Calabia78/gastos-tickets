@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <!-- llama -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M12,1.5c1.3,1.5 1.9,2.6 1.9,3.4c0,1.1 -0.8,1.9 -1.9,1.9s-1.9,-0.8 -1.9,-1.9c0,-0.8 0.6,-1.9 1.9,-3.4z"/>
+    <!-- vela -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M11,7.4h2v3.2h-2z"/>
+    <!-- piso de arriba -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M7,11.2h10a1,1 0 0 1 1,1v2.6h-12v-2.6a1,1 0 0 1 1,-1z"/>
+    <!-- piso de abajo -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M4,15.8h16v3.4a1,1 0 0 1 -1,1h-14a1,1 0 0 1 -1,-1z"/>
+    <!-- plato -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M2.5,21h19v1.5h-19z"/>
+</vector>

@@ -1,0 +1,101 @@
+name: Compilar APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'android/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'capacitor.config.json'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Versión
+        run: |
+          V=$(node -p "require('./package.json').version")
+          IFS=. read -r MA MI PA <<< "$V"
+          echo "VERSION_NAME=$V" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$((MA*10000+MI*100+PA))" >> "$GITHUB_ENV"
+          APPV=$(grep -oP "const APP_VERSION = '\K[^']+" src/app.js)
+          if [ "$APPV" != "$V" ]; then echo "::error::La versión de package.json ($V) no coincide con APP_VERSION en src/app.js ($APPV)"; exit 1; fi
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run sync
+
+      - name: Clave de firma
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "::error::Falta el secreto ANDROID_KEYSTORE_B64 (clave de firma)"; exit 1; fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/gastos.keystore"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/gastos.keystore" >> "$GITHUB_ENV"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Compilar y firmar
+        working-directory: android
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: gastos
+        run: |
+          chmod +x gradlew
+          if ! ./gradlew assembleRelease --stacktrace -PappVersionName="$VERSION_NAME" -PappVersionCode="$VERSION_CODE" > "$RUNNER_TEMP/gradle.log" 2>&1; then
+            MSG=$(grep -n -B1 -A14 -E "What went wrong|error:|FAILED|Exception" "$RUNNER_TEMP/gradle.log" | head -60)
+            MSG="${MSG//'%'/'%25'}"; MSG="${MSG//$'\r'/'%0D'}"; MSG="${MSG//$'\n'/'%0A'}"
+            echo "::error title=Gradle::$MSG"
+            tail -n 40 "$RUNNER_TEMP/gradle.log"
+            exit 1
+          fi
+          tail -n 5 "$RUNNER_TEMP/gradle.log"
+
+      - name: Comprobar firma
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          ls -la "$APK"
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs "$APK"
+          cp "$APK" Gastos.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Gastos-apk
+          path: Gastos.apk
+
+      - name: ¿Ya existe esta versión publicada?
+        id: rel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v$VERSION_NAME" >/dev/null 2>&1; then echo "exists=true" >> "$GITHUB_OUTPUT"; else echo "exists=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Publicar versión
+        if: steps.rel.outputs.exists == 'false'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION_NAME }}
+          target_commitish: ${{ github.sha }}
+          files: Gastos.apk
+          name: Versión ${{ env.VERSION_NAME }}
+          generate_release_notes: true

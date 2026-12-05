@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Gastos</string>
+    <string name="title_activity_main">Gastos</string>
+    <string name="package_name">com.gastostickets.app</string>
+    <string name="custom_url_scheme">com.gastostickets.app</string>
+</resources>
